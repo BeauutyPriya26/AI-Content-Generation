@@ -1,0 +1,10 @@
+streamlit
+langchain
+langchain-community
+langchain-openai
+langchain-anthropic
+openai
+anthropic
+langchain-google-genai
+langchain-groq
+python-dotenv
