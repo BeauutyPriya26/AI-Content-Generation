@@ -8,3 +8,8 @@ anthropic
 langchain-google-genai
 langchain-groq
 python-dotenv
+textblob
+pandas
+plotly
+
+
