@@ -804,6 +804,7 @@ def main():
             if st.button("Logout"):
                 st.session_state['authenticated'] = False
                 st.rerun()
+                
 
         if page == "Dashboard": dashboard_page()
         elif page == "Create Content": generate_page()
