@@ -46,6 +46,17 @@ class StorageManager:
                     generated_content TEXT
                 )
             """)
+
+            # Templates table
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS templates (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT UNIQUE,
+                    content_type TEXT,
+                    template_text TEXT,
+                    created_at TEXT
+                )
+            """)
             conn.commit()
 
     def create_user(self, username, password):
@@ -135,3 +146,37 @@ class StorageManager:
             cursor = conn.cursor()
             cursor.execute("DELETE FROM history")
             conn.commit()
+
+    # ---------------- Template Management ----------------
+    def save_template(self, name: str, content_type: str, template_text: str):
+        timestamp = datetime.now().isoformat()
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT OR REPLACE INTO templates (name, content_type, template_text, created_at)
+                VALUES (?, ?, ?, ?)
+            """, (name, content_type, template_text, timestamp))
+            conn.commit()
+
+    def get_custom_templates(self) -> List[Dict[str, Any]]:
+        with self.get_connection() as conn:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM templates ORDER BY created_at DESC")
+            rows = cursor.fetchall()
+            return [dict(row) for row in rows]
+
+    def get_template_by_name(self, name: str) -> Optional[Dict[str, Any]]:
+        with self.get_connection() as conn:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM templates WHERE name = ?", (name,))
+            row = cursor.fetchone()
+            return dict(row) if row else None
+
+    def delete_template(self, name: str):
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("DELETE FROM templates WHERE name = ?", (name,))
+            conn.commit()
+

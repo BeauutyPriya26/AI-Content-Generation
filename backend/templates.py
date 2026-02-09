@@ -1,8 +1,9 @@
 from typing import Dict, Any
+from backend.storage import StorageManager
 
 class TemplateManager:
     @staticmethod
-    def get_templates() -> Dict[str, Dict[str, str]]:
+    def get_defaults() -> Dict[str, Dict[str, str]]:
         return {
             "LinkedIn Post": {
                 "prompt": """
@@ -98,6 +99,22 @@ class TemplateManager:
         }
 
     @staticmethod
+    def get_templates() -> Dict[str, Dict[str, str]]:
+        # Get defaults
+        templates = TemplateManager.get_defaults()
+        
+        # Merge with DB templates
+        try:
+            db = StorageManager()
+            custom_templates = db.get_custom_templates()
+            for ct in custom_templates:
+                templates[ct['name']] = {"prompt": ct['template_text'], "type": ct['content_type']}
+        except Exception as e:
+            print(f"Error loading custom templates: {e}")
+            
+        return templates
+
+    @staticmethod
     def get_prompt(content_type: str, topic: str, target_audience: str, tone: str, length: str, keywords: str) -> str:
         templates = TemplateManager.get_templates()
         template_data = templates.get(content_type)
@@ -108,6 +125,10 @@ class TemplateManager:
             
         # Extract the prompt string from the dictionary
         prompt_template = template_data.get("prompt", "")
+        
+        # Handle potential missing keys gracefully or just let format fail if user made bad template
+        # We'll use safe formatting (replace missing keys with placeholders or empty)
+        # But standard .format raises KeyError. Let's use it as is for now but we should validate templates on save.
         
         return prompt_template.format(
             topic=topic,

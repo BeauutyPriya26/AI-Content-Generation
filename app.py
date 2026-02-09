@@ -23,80 +23,89 @@ st.set_page_config(
 )
 
 # ---------------- CSS Styling ----------------
-def load_enhanced_css():
-    st.markdown("""
+def load_enhanced_css(theme="dark"):
+    # Define colors based on theme
+    if theme == "dark":
+        bg_color = "#000000"
+        text_color = "#ffffff"
+        card_bg = "rgba(20, 25, 40, 0.6)"
+        input_bg = "rgba(30, 35, 50, 0.8)"
+        input_border = "rgba(255, 255, 255, 0.1)"
+        input_text = "white"
+        metric_card_bg = "rgba(15, 20, 30, 0.7)"
+    else:
+        bg_color = "#F7FAFC"
+        text_color = "#2D3748"
+        card_bg = "rgba(255, 255, 255, 0.8)"
+        input_bg = "#FFFFFF"
+        input_border = "#E2E8F0"
+        input_text = "#2D3748"
+        metric_card_bg = "#FFFFFF"
+
+    st.markdown(f"""
         <style>
         /* Import Font */
         @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap');
 
-        html, body, [class*="css"] {
+        html, body, [class*="css"] {{
             font-family: 'Outfit', sans-serif;
-        }
+            color: {text_color};
+        }}
 
         /* ---------------- Global App Styles ---------------- */
-        .stApp {
-            background-color: #000000;
-        }
+        .stApp {{
+            background-color: {bg_color};
+        }}
         
         /* Premium Tech Background with Parallax effect */
-        .landing-bg {
+        .landing-bg {{
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: 
-                linear-gradient(135deg, rgba(0,0,0,0.9) 0%, rgba(10,10,30,0.85) 100%),
-                url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop');
+            background: {f"linear-gradient(135deg, rgba(0,0,0,0.9) 0%, rgba(10,10,30,0.85) 100%), url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop')" if theme=="dark" else "linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)"};
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
             z-index: -1;
             pointer-events: none;
-        }
-        
-        /* Floating Particles (Simulated) */
-        .particle {
-            position: fixed;
-            background: rgba(0, 229, 255, 0.3);
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 0;
-        }
+        }}
 
         /* Buttons */
-        .stButton>button {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(0, 255, 255, 0.3);
-            color: white;
+        .stButton>button {{
+            background: { "rgba(255, 255, 255, 0.05)" if theme=="dark" else "rgba(0,0,0,0.05)"};
+            border: 1px solid { "rgba(0, 255, 255, 0.3)" if theme=="dark" else "#3182CE"};
+            color: {text_color};
             border-radius: 8px;
             padding: 0.6rem 1.2rem;
             font-weight: 500;
             transition: all 0.3s ease;
             backdrop-filter: blur(5px);
-        }
-        .stButton>button:hover {
+        }}
+        .stButton>button:hover {{
             background: rgba(0, 229, 255, 0.2);
             border-color: #00E5FF;
             transform: translateY(-3px);
             box-shadow: 0 0 20px rgba(0, 229, 255, 0.6);
-        }
+        }}
         
         /* Primary Action Button */
         div[data-testid="stForm"] .stButton>button, 
-        div[data-testid="stVerticalBlock"] > button {
+        div[data-testid="stVerticalBlock"] > button {{
              background: linear-gradient(90deg, #00C6FF 0%, #0072FF 100%);
              border: none;
              font-weight: 700;
              box-shadow: 0 4px 15px rgba(0, 114, 255, 0.4);
-        }
+             color: white;
+        }}
         
-        /* Feature Cards with Glassmorphism & Hover Glow */
-        .feature-card {
-            background: rgba(20, 25, 40, 0.6);
+        /* Feature Cards */
+        .feature-card {{
+            background: {card_bg};
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid {"rgba(255, 255, 255, 0.08)" if theme=="dark" else "rgba(0,0,0,0.1)"};
             border-radius: 16px;
             padding: 30px;
             text-align: center;
@@ -104,26 +113,11 @@ def load_enhanced_css():
             transition: all 0.4s ease;
             position: relative;
             overflow: hidden;
-        }
-        .feature-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; height: 2px;
-            background: linear-gradient(90deg, transparent, #00E5FF, transparent);
-            transform: translateX(-100%);
-            transition: transform 0.5s;
-        }
-        .feature-card:hover {
-            transform: translateY(-10px);
-            border-color: rgba(0, 229, 255, 0.5);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-        }
-        .feature-card:hover::before {
-            transform: translateX(100%);
-        }
-
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }}
+        
         /* Typography */
-        h1 {
+        h1 {{
             font-size: 4rem;
             font-weight: 800;
             letter-spacing: -1px;
@@ -132,67 +126,30 @@ def load_enhanced_css():
             -webkit-text-fill-color: transparent;
             margin-bottom: 1rem;
             text-shadow: 0 0 30px rgba(0, 229, 255, 0.3);
-        }
-        h2 { font-size: 2.2rem; color: #F7FAFC; margin-top: 3rem; text-align: center; }
-        h3 { color: white; font-size: 1.4rem; }
-        p { color: #A0AEC0; font-size: 1.1rem; line-height: 1.7; }
-        
-        /* Hero Image Animation */
-        .hero-img {
-            animation: float 6s ease-in-out infinite;
-            filter: drop-shadow(0 0 20px rgba(0, 229, 255, 0.4));
-        }
-        @keyframes float {
-            0% { transform: translateY(0px); }
-            50% { transform: translateY(-20px); }
-            100% { transform: translateY(0px); }
-        }
-
-        /* ---------------- Animations ---------------- */
-        @keyframes pulse-glow {
-            0% { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.4); }
-            70% { box-shadow: 0 0 0 15px rgba(0, 229, 255, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0); }
-        }
-        @keyframes rotate-magic {
-            0% { transform: rotate(0deg); border-color: #00E5FF; }
-            50% { border-color: #FF0080; }
-            100% { transform: rotate(360deg); border-color: #00E5FF; }
-        }
-        
-        .loading-ring {
-            display: inline-block;
-            width: 50px;
-            height: 50px;
-            border: 3px solid rgba(255,255,255,.3);
-            border-radius: 50%;
-            border-top-color: #00E5FF;
-            animation: rotate-magic 1s ease-in-out infinite;
-            margin: auto;
-        }
-        
-        /* Success Animation Class */
-        .success-checkmark {
-            color: #48BB78;
-            font-size: 2rem;
-            animation: pulse-glow 2s infinite;
-            border-radius: 50%;
-        }
+        }}
+        h2 {{ font-size: 2.2rem; color: {text_color}; margin-top: 3rem; text-align: center; }}
+        h3 {{ color: {text_color}; font-size: 1.4rem; }}
+        p {{ color: {"#A0AEC0" if theme=="dark" else "#4A5568"}; font-size: 1.1rem; line-height: 1.7; }}
         
         /* Inputs */
-        .stTextInput > div > div > input, .stSelectbox > div > div > div, .stTextArea > div > div > textarea {
-            background-color: rgba(30, 35, 50, 0.8) !important;
-            border: 1px solid rgba(255, 255, 255, 0.1) !important;
-            color: white !important;
+        .stTextInput > div > div > input, .stSelectbox > div > div > div, .stTextArea > div > div > textarea {{
+            background-color: {input_bg} !important;
+            border: 1px solid {input_border} !important;
+            color: {input_text} !important;
             border-radius: 8px;
             padding: 10px;
-        }
+        }}
         
         /* Metrics */
-        .glass-card {
-            background: rgba(15, 20, 30, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
+        .glass-card {{
+            background: {metric_card_bg};
+            border: 1px solid {"rgba(255, 255, 255, 0.08)" if theme=="dark" else "rgba(0,0,0,0.1)"};
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 20px;
+            border-radius: 10px;
+        }}
+        .metric-label {{ color: {"#A0AEC0" if theme=="dark" else "#718096"}; font-size: 0.9rem; }}
+        .metric-value {{ color: {text_color}; font-size: 2rem; font-weight: bold; }}
         </style>
     """, unsafe_allow_html=True)
 
@@ -454,21 +411,43 @@ def generate_page():
             length_index = ["Short", "Medium", "Long"].index(current_length) if current_length in ["Short", "Medium", "Long"] else 1
             length = st.radio("Length", ["Short", "Medium", "Long"], index=length_index, horizontal=True)
 
+    
         variations = st.slider("Versions", 1, 3, 1)
+        
+        # Advanced: Prompt customization
+        with st.expander("🛠️ Advanced: Prompt Engineering"):
+            show_prompt = st.checkbox("Review & Edit Prompt before generating", value=False)
+            
         st.markdown('</div>', unsafe_allow_html=True)
 
-    if st.button("Generate Magic ✨", type="primary"):
-        if not topic or not target_audience:
-            st.error("Please fill in Topic and Target Audience.")
-            return
+    # Logic for Prompt Review or Direct Generation
+    prompt_to_use = None
+    
+    if show_prompt:
+        # Generate initial prompt based on inputs
+        initial_prompt = TemplateManager.get_prompt(content_type, topic, target_audience, tone, length, keywords)
+        st.info("👇 Edit the prompt below to fine-tune your results.")
+        custom_prompt = st.text_area("Prompt Preview", value=initial_prompt, height=200)
+        
+        if st.button("🚀 Confirm & Generate", type="primary"):
+            prompt_to_use = custom_prompt
+    else:
+        if st.button("Generate Magic ✨", type="primary"):
+            if not topic or not target_audience:
+                st.error("Please fill in Topic and Target Audience.")
+                return
+            prompt_to_use = TemplateManager.get_prompt(content_type, topic, target_audience, tone, length, keywords)
 
+    # Main Generation Loop
+    if prompt_to_use:
+        # Clear previous results if new generation
+        st.session_state['gen_results'] = []
+        
         cols = st.columns(variations)
-        provider_map = {"Anthropic (Claude)": "anthropic", "Groq (LLaMA 3.1)": "groq"}
-        provider_label = st.session_state.get("model_provider", "Anthropic (Claude)")
-        provider = provider_map[provider_label]
+        # Use provider from session state
+        provider = st.session_state.get("model_provider_code", "anthropic")
         
         generator = ContentGenerator(provider=provider)
-        prompt = TemplateManager.get_prompt(content_type, topic, target_audience, tone, length, keywords)
 
         for i in range(variations):
             with cols[i]:
@@ -489,7 +468,7 @@ def generate_page():
                 
                 try:
                     # Generate
-                    result = generator.generate_content(prompt)
+                    result = generator.generate_content(prompt_to_use)
                     progress_bar.progress(100)
                     time.sleep(0.2)
                     
@@ -499,24 +478,83 @@ def generate_page():
                     
                     # Analyze
                     analysis = AnalyticsEngine.analyze_content(result)
+                    
+                    # Save to DB
                     db.save_content_to_history(content_type, topic, tone, target_audience, length, keywords, result)
                     
-                    # Success Animation
-                    st.markdown(f"### Variation {i+1} <span class='success-checkmark'>✓</span>", unsafe_allow_html=True)
-                    st.toast(f"Variation {i+1} generated successfully!", icon="✅")
+                    # Store in session state
+                    st.session_state['gen_results'].append({
+                        "content": result,
+                        "analysis": analysis,
+                        "id": i
+                    })
                     
-                    with st.expander("Show Content", expanded=True):
-                        st.code(result, language="markdown")
-                    
-                    m1, m2 = st.columns(2)
-                    st.plotly_chart(create_gauge(analysis['readability_score'], "Readability", color="#38b2ac"), use_container_width=True)
-                    st.plotly_chart(create_gauge(analysis['engagement_score'], "Engagement", color="#805ad5"), use_container_width=True)
-                    
-                    if analysis["suggestions"]:
-                        for sug in analysis["suggestions"]:
-                            st.markdown(f"<div class='suggestion-box'>{sug}</div>", unsafe_allow_html=True)
                 except Exception as e:
                     placeholder.error(f"Error: {e}")
+        
+        # Rerun to show results from state
+        st.rerun()
+
+    # Display Results from Session State
+    if 'gen_results' in st.session_state and st.session_state['gen_results']:
+        st.markdown("### ✨ Generated Results")
+        
+        # Display in columns or rows? using columns for variations
+        cols = st.columns(len(st.session_state['gen_results']))
+        
+        for idx, item in enumerate(st.session_state['gen_results']):
+            with cols[idx]:
+                st.markdown(f"#### Variation {idx+1}")
+                
+                # Editable Content Area
+                new_content = st.text_area(f"Content {idx+1}", value=item['content'], height=400, key=f"content_area_{idx}")
+                
+                # Update content in state if changed manually
+                if new_content != item['content']:
+                    item['content'] = new_content
+                    # We might want to re-analyze here, but skipping for speed
+                
+                # Analysis
+                analysis = item['analysis']
+                m1, m2 = st.columns(2)
+                st.plotly_chart(create_gauge(analysis['readability_score'], "Readability", color="#38b2ac"), use_container_width=True)
+                st.plotly_chart(create_gauge(analysis['engagement_score'], "Engagement", color="#805ad5"), use_container_width=True)
+                
+                with st.expander("💡 Improvement Suggestions"):
+                     if analysis["suggestions"]:
+                        for sug in analysis["suggestions"]:
+                            st.markdown(f"- {sug}")
+
+                # Refinement Tools
+                st.markdown("#### 🛠️ Refine")
+                refine_action = st.selectbox("Action", ["Select...", "Make Shorter", "Make Longer", "More Professional", "More Casual", "Fix Grammar"], key=f"refine_sel_{idx}")
+                
+                if refine_action != "Select...":
+                    if st.button(f"Apply: {refine_action}", key=f"btn_refine_{idx}"):
+                        with st.spinner("Refining..."):
+                            provider = st.session_state.get("model_provider_code", "anthropic")
+                            generator = ContentGenerator(provider=provider)
+                            refine_prompt = f"Original Content:\n{item['content']}\n\nTask: {refine_action}. Return only the updated content."
+                            refined_content = generator.generate_content(refine_prompt)
+                            
+                            # Update State
+                            st.session_state['gen_results'][idx]['content'] = refined_content
+                            # Re-analyze
+                            st.session_state['gen_results'][idx]['analysis'] = AnalyticsEngine.analyze_content(refined_content)
+                            st.rerun()
+                            
+                # Custom Refine
+                custom_refine = st.text_input("Custom Instruction", placeholder="e.g. Add more emojis", key=f"cust_ref_{idx}")
+                if st.button("Apply Custom", key=f"btn_cust_{idx}"):
+                     with st.spinner("Refining..."):
+                        provider = st.session_state.get("model_provider_code", "anthropic")
+                        generator = ContentGenerator(provider=provider)
+                        refine_prompt = f"Original Content:\n{item['content']}\n\nTask: {custom_refine}. Return only the updated content."
+                        refined_content = generator.generate_content(refine_prompt)
+                        
+                        st.session_state['gen_results'][idx]['content'] = refined_content
+                        st.session_state['gen_results'][idx]['analysis'] = AnalyticsEngine.analyze_content(refined_content)
+                        st.rerun()
 
 def history_page():
     st.markdown("## 📜 Content History")
@@ -772,10 +810,147 @@ def init_user():
     if not db.verify_user("demo", "demo"):
         db.create_user("demo", "demo")
 
+
+# ---------------- New Pages for Tasks 3.2 & 3.3 ----------------
+
+def batch_page():
+    st.markdown("## 📦 Batch Content Generation")
+    st.markdown("Generate content for multiple topics at once using CSV upload.")
+    
+    with st.container():
+        st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+        uploaded_file = st.file_uploader("Upload CSV", type=["csv"], help="CSV must have a 'topic' column. Optional columns: 'platform', 'audience', 'tone'")
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    if uploaded_file:
+        df = pd.read_csv(uploaded_file)
+        if 'topic' not in df.columns:
+            st.error("CSV must contain a 'topic' column.")
+            return
+
+        st.dataframe(df.head())
+        
+        if st.button("🚀 Start Batch Generation"):
+            progress_bar = st.progress(0)
+            status_text = st.empty()
+            results = []
+            
+            generator = ContentGenerator(provider=st.session_state.get("model_provider_code", "anthropic"))
+            db = StorageManager()
+            
+            total = len(df)
+            for index, row in df.iterrows():
+                status_text.text(f"Processing {index + 1}/{total}: {row['topic']}")
+                
+                # Defaults if columns missing
+                c_type = row.get('platform', 'LinkedIn Post')
+                start_tone = row.get('tone', 'Professional')
+                audience = row.get('audience', 'General')
+                
+                try:
+                    # Construct Prompt
+                    prompt = TemplateManager.get_prompt(
+                        content_type=c_type,
+                        topic=row['topic'],
+                        target_audience=audience,
+                        tone=start_tone,
+                        length="Medium",
+                        keywords=""
+                    )
+                    
+                    # Generate
+                    content = generator.generate_content(prompt)
+                    
+                    # Save to DB
+                    db.save_content_to_history(c_type, row['topic'], start_tone, audience, "Medium", "", content)
+                    
+                    results.append({
+                        "topic": row['topic'],
+                        "content": content,
+                        "status": "Success"
+                    })
+                    
+                except Exception as e:
+                    results.append({
+                        "topic": row['topic'],
+                        "content": "",
+                        "status": f"Failed: {str(e)}"
+                    })
+                
+                progress_bar.progress((index + 1) / total)
+            
+            status_text.text("Batch Generation Complete!")
+            success_df = pd.DataFrame(results)
+            st.dataframe(success_df)
+            
+            # Export
+            csv = success_df.to_csv(index=False).encode('utf-8')
+            st.download_button("📥 Download Results (CSV)", csv, "batch_results.csv", "text/csv")
+
+
+def template_library_page():
+    st.markdown("## 📚 Template Library")
+    st.markdown("Manage your custom prompt templates.")
+    
+    db = StorageManager()
+    
+    # 1. Add New Template
+    with st.expander("➕ Create New Template"):
+        with st.form("new_template"):
+            t_name = st.text_input("Template Name", placeholder="e.g. Viral Twitter Thread")
+            t_type = st.text_input("Content Type (ID)", placeholder="e.g. Twitter Thread")
+            t_content = st.text_area("Template Text", height=200, 
+                                     placeholder="Use {topic}, {tone}, etc. as placeholders.")
+            
+            if st.form_submit_button("Save Template"):
+                if t_name and t_content:
+                    try:
+                        db.save_template(t_name, t_type, t_content)
+                        st.success("Template saved!")
+                        time.sleep(1)
+                        st.rerun()
+                    except Exception as e:
+                        st.error(f"Error: {e}")
+                else:
+                    st.error("Name and Content are required.")
+
+    # 2. List Existing
+    st.markdown("### Existing Templates")
+    templates = TemplateManager.get_templates()
+    
+    # Convert to list for display
+    # Default templates are in code, custom in DB. 
+    # TemplateManager merges them.
+    
+    for name, data in templates.items():
+        with st.container():
+            st.markdown(f"""
+            <div style="background: rgba(30, 35, 50, 0.4); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 15px; margin-bottom: 10px;">
+                <h4 style="color: #00E5FF; margin: 0;">{name}</h4>
+                <p style="font-size: 0.8rem; color: #A0AEC0;">Type: {data.get('type','Custom') if isinstance(data, dict) else 'Standard'}</p>
+            </div>
+            """, unsafe_allow_html=True)
+            with st.expander("View Template"):
+                st.code(data.get('prompt') if isinstance(data, dict) else data, language="markdown")
+                if st.button(f"Delete {name}", key=f"del_{name}"):
+                    db.delete_template(name)
+                    st.warning(f"Deleted {name} (if it was custom). Defaults cannot be deleted.")
+                    time.sleep(1)
+                    st.rerun()
+
+
 # ---------------- Main Flow ----------------
 def main():
-    load_enhanced_css()
+    # Theme Initialization
+    if "theme" not in st.session_state:
+        st.session_state["theme"] = "dark"
+    
+    load_enhanced_css(st.session_state["theme"])
     init_user() 
+    
+    # Initialize Session State for Provider
+    if "model_provider_code" not in st.session_state:
+        st.session_state["model_provider_code"] = "anthropic"
 
     # Authentication Check
     if 'authenticated' not in st.session_state:
@@ -787,6 +962,29 @@ def main():
         else:
             landing_page()
     else:
+        # Onboarding Walkthrough for new users
+        if "onboarding_shown" not in st.session_state:
+             st.session_state["onboarding_shown"] = False
+             
+        if not st.session_state["onboarding_shown"]:
+            with st.container():
+                st.markdown("""
+                <div style="background: linear-gradient(90deg, #00C6FF, #0072FF); padding: 20px; border-radius: 10px; margin-bottom: 20px; color: white;">
+                    <h3>🚀 Welcome to your AI Creative Studio!</h3>
+                    <p>Here's a quick tour:</p>
+                    <ul>
+                        <li><b>Dashboard:</b> View your usage stats.</li>
+                        <li><b>Create Content:</b> Generate Posts, Emails, and more.</li>
+                        <li><b>Library:</b> Access your past creations.</li>
+                        <li><b>Templates:</b> Build custom prompt structures.</li>
+                    </ul>
+                    <p>Select a <b>Provider</b> in the sidebar to switch between Claude, GPT-4, etc.</p>
+                </div>
+                """, unsafe_allow_html=True)
+                if st.button("I'm Ready! Close Tour"):
+                    st.session_state["onboarding_shown"] = True
+                    st.rerun()
+
         # Authenticated App
         with st.sidebar:
             st.image("https://cdn-icons-png.flaticon.com/512/4712/4712035.png", width=60)
@@ -794,12 +992,71 @@ def main():
             
             # Updated Navigation
             page = st.radio("Navigation", 
-                            ["Dashboard", "Create Content", "Library", "Profile", "Settings", "About"], 
+                            ["Dashboard", "Create Content", "Batch Generation", "Library", "Templates", "Profile", "Settings", "About"], 
                             label_visibility="collapsed")
             
             st.markdown("---")
-            st.selectbox("Provider", ["Anthropic (Claude)", "Groq (LLaMA 3.1)"], key="model_provider")
+            st.markdown("### 🧠 Model Settings")
             
+            provider_options = {
+                "Anthropic (Claude)": "anthropic",
+                "OpenAI (GPT-4)": "openai",
+                "Google (Gemini)": "google",
+                "Groq (LLaMA 3)": "groq"
+            }
+            
+            # Reverse lookup for index
+            current_code = st.session_state.get("model_provider_code", "anthropic")
+            labels = list(provider_options.keys())
+            try:
+                current_idx = labels.index(next(k for k, v in provider_options.items() if v == current_code))
+            except:
+                current_idx = 0
+                
+            selected_label = st.selectbox(
+                "Select Provider", 
+                labels,
+                index=current_idx
+            )
+            
+            st.session_state["model_provider_code"] = provider_options[selected_label]
+            
+            # Show model info based on selection
+            if st.session_state["model_provider_code"] == "anthropic":
+                st.caption("🚀 Fastest for Creative Writing")
+                st.progress(90)
+            elif st.session_state["model_provider_code"] == "openai":
+                st.caption("🧠 Best for Reasoning")
+                st.progress(95)
+            elif st.session_state["model_provider_code"] == "groq":
+                st.caption("⚡ Ultra Fast Inference")
+                st.progress(100)
+            elif st.session_state["model_provider_code"] == "google":
+                st.caption("🌐 Good for Integration")
+                st.progress(85)
+            
+            # API Key Warning
+            import os
+            from dotenv import load_dotenv
+            load_dotenv()
+            
+            if not os.getenv("ANTHROPIC_API_KEY") and not os.getenv("GROQ_API_KEY") and not os.getenv("OPENAI_API_KEY") and not os.getenv("GOOGLE_API_KEY"):
+                 st.error("⚠️ No API Keys found! Content generation will fail.")
+                 st.info("Create a .env file with ANTHROPIC_API_KEY, GROQ_API_KEY, etc.")
+
+            st.markdown("---")
+            # Theme Toggle
+            st.markdown("### 🎨 Appearance")
+            c1, c2 = st.columns(2)
+            with c1:
+                if st.button("🌙 Dark"):
+                    st.session_state["theme"] = "dark"
+                    st.rerun()
+            with c2:
+                if st.button("☀️ Light"):
+                    st.session_state["theme"] = "light"
+                    st.rerun()
+
             st.markdown("---")
             if st.button("Logout"):
                 st.session_state['authenticated'] = False
@@ -808,7 +1065,9 @@ def main():
 
         if page == "Dashboard": dashboard_page()
         elif page == "Create Content": generate_page()
+        elif page == "Batch Generation": batch_page()
         elif page == "Library": history_page()
+        elif page == "Templates": template_library_page()
         elif page == "Profile": profile_page()
         elif page == "Settings": settings_page()
         elif page == "About": about_page()
